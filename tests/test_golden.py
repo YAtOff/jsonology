@@ -26,6 +26,8 @@ CASES = [
     ("$.items.1", {"items": ["a", "b"]}, "b"),
     ("$.items.5", {"items": ["a", "b"]}, None),  # out of range -> null
     ("$.items.-1", {"items": ["a", "b"]}, None),  # no negative indexing
+    ("$.items.²", {"items": ["a", "b"]}, None),  # superscript is not a decimal index
+    ("$.items.١", {"items": ["a", "b"]}, "b"),  # noqa: RUF001 — any Unicode decimal digit indexes
     ("$.a.b", {"a": 5}, None),  # descending into a scalar -> null
     ("$.flag.on", {"flag": True}, None),  # bool is a scalar, not a mapping
     ("$", {"a": 1}, {"a": 1}),  # bare $ -> the whole context

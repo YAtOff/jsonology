@@ -141,10 +141,17 @@ operator object must have exactly one key, got 2: {"x": 1, "y": 2} (at $.if[0].=
 
 ```bash
 uv venv && uv pip install -e '.[dev]'
-python -m pytest          # ~120 table-driven cases: the spec as tests
+python -m pytest          # 149 cases: table-driven goldens + property-based invariants
 python -m ruff check .
 python -m mypy
 ```
+
+The property suite (Hypothesis) checks the contract as invariants: only the
+two documented exceptions ever escape, `==`/ordering obey the algebraic laws
+(reflexivity, symmetry, transitivity, connexity), truthiness matches the
+reference table, path resolution matches an independent reference walk, dead
+branches never evaluate, inputs are never mutated, and JSON-text input agrees
+with object input.
 
 ## License
 

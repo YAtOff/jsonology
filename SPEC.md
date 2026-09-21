@@ -125,9 +125,13 @@ works); NaN and other non-JSON floats are likewise out of contract.
 
 ## Tests & docs
 
-- pytest, table-driven golden tests (~100 cases): every operator × every edge
+- pytest, table-driven golden tests (~90 cases): every operator × every edge
   (missing paths, cross-type, nesting, laziness, short-circuit) plus
   error-message assertions.
+- Property-based tests (Hypothesis): totality of the two-exception contract
+  over fuzzed expressions; equality and ordering algebraic laws; truthiness
+  against a reference table; differential path resolution; laziness; purity
+  and determinism; JSON-text vs object input agreement.
 - Docs: a thorough README only (operator table, truthiness table, missing-path
   rules, the `$.` literal caveat). No doc site until a second consumer exists.
 

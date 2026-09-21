@@ -114,7 +114,10 @@ def _resolve_path(path: str, data: Any) -> Any:
             else:
                 return None
         elif isinstance(current, (list, tuple)):
-            if segment.isdigit() and int(segment) < len(current):
+            # isdecimal, not isdigit: isdigit() admits characters int() rejects
+            # (e.g. superscript '²'), which would crash. Decimal digits are
+            # exactly the segments int() can parse.
+            if segment.isdecimal() and int(segment) < len(current):
                 current = current[int(segment)]
             else:
                 return None
