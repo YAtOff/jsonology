@@ -1,9 +1,9 @@
-# jsonlogi
+# jsonology
 
 Evaluate a strict, tiny JSON DSL against a context object.
 
 ```python
->>> from jsonlogi import evaluate
+>>> from jsonology import evaluate
 >>> evaluate({"==": ["$.operation", "edit"]}, {"operation": "edit"})
 True
 >>> evaluate({"if": [{"==": ["$.operation", "edit"]}, "an edit!", "not an edit"]},
@@ -12,13 +12,13 @@ True
 ```
 
 Expressions are JSON values, authored by trusted teammates, stored in rules or
-config. `jsonlogi` interprets them strictly and errors loudly. Zero runtime
+config. `jsonology` interprets them strictly and errors loudly. Zero runtime
 dependencies. Python ≥ 3.10, fully typed.
 
 ## Install
 
 ```bash
-pip install jsonlogi
+pip install jsonology
 ```
 
 ## The language
@@ -111,7 +111,7 @@ subexpression within the expression tree, e.g. `$.if[0].==[1]` — "argument 1
 of the `==` at argument 0 of the `if`".
 
 ```python
->>> from jsonlogi import evaluate, ExpressionSyntaxError
+>>> from jsonology import evaluate, ExpressionSyntaxError
 >>> try:
 ...     evaluate('{"if": [{"==": ["$.a", {"x": 1, "y": 2}]}, 1, 2]}', {})
 ... except ExpressionSyntaxError as e:

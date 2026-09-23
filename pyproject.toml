@@ -3,12 +3,12 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "jsonlogi"
+name = "jsonology"
 version = "0.1.0"
 description = "Evaluate a strict, tiny JSON DSL (comparisons, if, and/or/not) against a $-rooted context object"
 readme = "README.md"
 license = { text = "MIT" }
-authors = [{ name = "The jsonlogi authors" }]
+authors = [{ name = "The jsonology authors" }]
 requires-python = ">=3.10"
 keywords = ["json", "dsl", "expression", "rules", "evaluator", "jsonlogic"]
 classifiers = [
@@ -29,7 +29,7 @@ classifiers = [
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "hypothesis>=6.100"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/jsonlogi"]
+packages = ["src/jsonology"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

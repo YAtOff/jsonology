@@ -1,6 +1,6 @@
-# jsonlogi — Specification (v1)
+# jsonology — Specification (v1)
 
-Status: confirmed by owner after design review (3 grilling rounds, 2024).
+Status: confirmed by owner after design review (3 grilling rounds, 2026).
 
 ## Purpose
 
@@ -9,9 +9,9 @@ against a context object. Expressions are authored by trusted teammates and
 stored in rules/config; the library errors loudly and applies no artificial
 input limits.
 
-Package name `jsonlogi` (verified free on PyPI). Known risk, accepted: the
-name is one typo away from `jsonlogic` / `jsonlogic-py`, which are different
-tools.
+Package name `jsonology` (verified free on PyPI). Originally `jsonlogi`,
+renamed before first release: the old name was one typo away from
+`jsonlogic` / `jsonlogic-py`, which are different tools.
 
 ## Grammar
 
@@ -120,7 +120,7 @@ works); NaN and other non-JSON floats are likewise out of contract.
 
 - Direct interpretation — walk the JSON each call; no compile step. Add
   `compile()` only if profiling demands.
-- MIT · Python ≥ 3.10 · `src/jsonlogi/` layout · `py.typed` · hatchling ·
+- MIT · Python ≥ 3.10 · `src/jsonology/` layout · `py.typed` · hatchling ·
   zero runtime dependencies · publish to PyPI once tests + README exist.
 
 ## Tests & docs

@@ -2,7 +2,7 @@
 
 import pytest
 
-from jsonlogi import ExpressionSyntaxError, evaluate
+from jsonology import ExpressionSyntaxError, evaluate
 
 
 def test_json_text_expression():

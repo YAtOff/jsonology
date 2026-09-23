@@ -2,7 +2,7 @@
 
 import pytest
 
-from jsonlogi import EvaluationError, ExpressionSyntaxError, evaluate
+from jsonology import EvaluationError, ExpressionSyntaxError, evaluate
 
 # (expression, data, message regex)
 SYNTAX_CASES = [

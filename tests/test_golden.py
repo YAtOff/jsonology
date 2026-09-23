@@ -6,7 +6,7 @@ path strings exercise the ``$.`` carve-out.
 
 import pytest
 
-from jsonlogi import evaluate
+from jsonology import evaluate
 
 # (expression, data, expected)
 CASES = [

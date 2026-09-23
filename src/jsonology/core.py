@@ -1,4 +1,4 @@
-"""Core evaluator for the jsonlogi expression DSL.
+"""Core evaluator for the jsonology expression DSL.
 
 Implements the confirmed spec (see SPEC.md): a strict, tiny JSON DSL with
 ``$``-rooted paths, six comparisons, a lazy ``if``, and short-circuiting
@@ -34,7 +34,7 @@ _ARITY.update({"if": (3, 3), "not": (1, 1), "and": (1, math.inf), "or": (1, math
 
 
 def evaluate(expression: Any, data: Any) -> Any:
-    """Evaluate a jsonlogi expression against ``data``.
+    """Evaluate a jsonology expression against ``data``.
 
     ``expression`` may be an already-parsed Python object or a raw JSON string.
     A string that is ``"$"`` or starts with ``"$."`` is a path, not JSON text;

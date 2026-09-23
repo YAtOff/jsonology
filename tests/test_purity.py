@@ -2,7 +2,7 @@
 
 import copy
 
-from jsonlogi import evaluate
+from jsonology import evaluate
 
 
 def test_data_not_mutated():

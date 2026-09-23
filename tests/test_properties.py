@@ -20,12 +20,12 @@ import json
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from jsonlogi import EvaluationError, ExpressionSyntaxError, evaluate
+from jsonology import EvaluationError, ExpressionSyntaxError, evaluate
 
 settings.register_profile(
-    "jsonlogi", deadline=None, suppress_health_check=[HealthCheck.too_slow]
+    "jsonology", deadline=None, suppress_health_check=[HealthCheck.too_slow]
 )
-settings.load_profile("jsonlogi")
+settings.load_profile("jsonology")
 
 ERROR_EXPR = {"<": [None, 1]}  # well-formed, always raises EvaluationError
 OP_NAMES = ["==", "!=", ">", "<", ">=", "<=", "if", "and", "or", "not"]
