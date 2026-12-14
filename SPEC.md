@@ -31,8 +31,8 @@ Rules:
   operator object (`{"x": 1}` there fails as an unknown operator). Values of
   any shape enter expressions only through paths.
 - Unknown operator → `ExpressionSyntaxError` naming the operator.
-- **Strict arity**: comparisons exactly 2 args · `if` exactly 3 · `and`/`or`
-  ≥ 1 · `not` exactly 1.
+- **Strict arity**: comparisons and regex match (`=~`, `!~`) exactly 2 args ·
+  `if` exactly 3 · `and`/`or` ≥ 1 · `not` exactly 1.
 - No escape hatch for literal strings that start with `$.` (documented
   limitation). Context keys containing dots are unsupported (documented
   limitation).
@@ -47,9 +47,9 @@ Rules:
 - Bare `$` evaluates to the entire context; the context may itself be a list
   (`evaluate("$.0", ["a", "b"])` → `"a"`).
 
-## Operators (10)
+## Operators (12)
 
-`==` `!=` `>` `<` `>=` `<=` `if` `and` `or` `not`
+`==` `!=` `>` `<` `>=` `<=` `=~` `!~` `if` `and` `or` `not`
 
 ### Comparisons — strict, no coercion
 
@@ -63,6 +63,16 @@ Rules:
   - any cross-type pair, or any operand `null`, or two booleans →
     `EvaluationError`.
 - `!=` is exactly the negation of `==` in every case.
+
+### Regex match (`=~` / `!~`) — `[subject, pattern]`
+
+- Exact 2-arity. Uses Python `re.search` (substring match; inline flags such as
+  `(?i)` are supported).
+- Returns strict `true`/`false` (unlike Ruby's `=~`, which returns a match
+  index or `nil` — `0` is falsy in jsonology).
+- `!~` is the exact negation of `=~` for valid inputs.
+- Both operands must be strings; any non-string (including `null` / missing
+  path) or an invalid regex pattern raises `EvaluationError`.
 
 ### `if` — `[condition, if_true, if_false]`
 
@@ -94,7 +104,9 @@ Exactly two exception types:
 
 - `ExpressionSyntaxError` — malformed DSL (structure, arity, unknown operator,
   unparseable JSON string input, nesting too deep).
-- `EvaluationError` — type trouble during evaluation (undefined ordering).
+- `EvaluationError` — type trouble or invalid runtime arguments during
+  evaluation (undefined ordering, non-string regex operands, invalid regex
+  pattern).
 
 Error messages carry the offending operator, a snippet of its arguments, and
 the path of the failing subexpression within the expression tree

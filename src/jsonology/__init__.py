@@ -3,4 +3,4 @@
 from jsonology.core import EvaluationError, ExpressionSyntaxError, evaluate
 
 __all__ = ["EvaluationError", "ExpressionSyntaxError", "evaluate"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"

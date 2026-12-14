@@ -11,6 +11,11 @@ SYNTAX_CASES = [
     ('{"==": [1]}', {}, "exactly 2 argument"),
     ('{"==": [1, 2, 3]}', {}, "exactly 2 argument"),
     ('{"<=": [1]}', {}, "exactly 2 argument"),
+    ('{"=~": ["a"]}', {}, "exactly 2 argument"),
+    ('{"=~": ["a", "b", "c"]}', {}, "exactly 2 argument"),
+    ('{"!~": []}', {}, "exactly 2 argument"),
+    ('{"!~": ["a", "b", "c"]}', {}, "exactly 2 argument"),
+    ('{"=~": "a"}', {}, "must be a list"),
     ('{"if": [true, 1]}', {}, "exactly 3 argument"),
     ('{"if": [true, 1, 2, 3]}', {}, "exactly 3 argument"),
     ('{"not": [true, false]}', {}, "exactly 1 argument"),
@@ -68,6 +73,17 @@ EVAL_CASES = [
     ('{"<": [true, false]}', {}, "ordering"),
     ('{"<": ["$.missing", 5]}', {}, "ordering"),  # missing -> null -> raises
     ('{"<": ["$.a", "$.b"]}', {"a": [1], "b": [2]}, "ordering"),  # lists are not orderable
+    ('{"=~": [null, "a"]}', {}, "regex match requires two strings"),
+    ('{"=~": ["a", null]}', {}, "regex match requires two strings"),
+    ('{"=~": ["$.missing", "a"]}', {}, "regex match requires two strings"),
+    ('{"=~": [123, "123"]}', {}, "regex match requires two strings"),
+    ('{"=~": ["123", 123]}', {}, "regex match requires two strings"),
+    ('{"=~": [true, "true"]}', {}, "regex match requires two strings"),
+    ('{"!~": ["$.missing", "a"]}', {}, "regex match requires two strings"),
+    ('{"!~": ["$.a", "x"]}', {"a": ["x"]}, "regex match requires two strings"),
+    ('{"=~": ["abc", "["]}', {}, "invalid regex pattern"),
+    ('{"=~": ["abc", "*invalid"]}', {}, "invalid regex pattern"),
+    ('{"!~": ["abc", "(unclosed"]}', {}, "invalid regex pattern"),
 ]
 
 
@@ -80,6 +96,13 @@ def test_evaluation_errors(expression, data, match):
 def test_evaluation_error_names_operator_and_path():
     with pytest.raises(EvaluationError, match=r"'<' .+\(at \$\.if\[2\]\.<"):
         evaluate('{"if": [false, 1, {"<": [null, 1]}]}', {})
+
+
+def test_regex_error_names_operator_and_path():
+    with pytest.raises(EvaluationError, match=r"'=~' .+\(at \$\.if\[2\]\.=~"):
+        evaluate('{"if": [false, 1, {"=~": [null, "a"]}]}', {})
+    with pytest.raises(EvaluationError, match=r"'!~' .+\(at \$\.and\[1\]\.!~"):
+        evaluate('{"and": [true, {"!~": ["abc", "["]}]}', {})
 
 
 def test_exception_types_are_distinct():

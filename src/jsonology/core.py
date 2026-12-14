@@ -1,15 +1,17 @@
 """Core evaluator for the jsonology expression DSL.
 
 Implements the confirmed spec (see SPEC.md): a strict, tiny JSON DSL with
-``$``-rooted paths, six comparisons, a lazy ``if``, and short-circuiting
-``and``/``or``/``not``. Two exceptions, and only two: ``ExpressionSyntaxError``
-for malformed expressions, ``EvaluationError`` for undefined operations.
+``$``-rooted paths, six comparisons, regex matching (``=~``/``!~``), a lazy
+``if``, and short-circuiting ``and``/``or``/``not``. Two exceptions, and only
+two: ``ExpressionSyntaxError`` for malformed expressions, ``EvaluationError``
+for undefined operations.
 """
 
 from __future__ import annotations
 
 import json
 import math
+import re
 from collections.abc import Mapping
 from typing import Any
 
@@ -25,11 +27,12 @@ class EvaluationError(Exception):
 
 
 _COMPARISONS = {"==", "!=", "<", "<=", ">", ">="}
+_REGEX = {"=~", "!~"}
 _LOGICAL = {"if", "and", "or", "not"}
-_OPERATORS = _COMPARISONS | _LOGICAL
+_OPERATORS = _COMPARISONS | _REGEX | _LOGICAL
 
 # operator -> (minimum arity, maximum arity); math.inf means "no maximum"
-_ARITY: dict[str, tuple[int, float]] = {op: (2, 2) for op in _COMPARISONS}
+_ARITY: dict[str, tuple[int, float]] = {op: (2, 2) for op in _COMPARISONS | _REGEX}
 _ARITY.update({"if": (3, 3), "not": (1, 1), "and": (1, math.inf), "or": (1, math.inf)})
 
 
@@ -86,6 +89,10 @@ def _eval(node: Any, data: Any, path: str) -> Any:
             left = _eval(args[0], data, f"{path}.{op}[0]")
             right = _eval(args[1], data, f"{path}.{op}[1]")
             return _compare(op, left, right, f"{path}.{op}")
+        if op in _REGEX:
+            left = _eval(args[0], data, f"{path}.{op}[0]")
+            right = _eval(args[1], data, f"{path}.{op}[1]")
+            return _regex_match(op, left, right, f"{path}.{op}")
         if op == "if":
             branch = 1 if _truthy(_eval(args[0], data, f"{path}.if[0]")) else 2
             return _eval(args[branch], data, f"{path}.if[{branch}]")
@@ -135,6 +142,23 @@ def _truthy(value: Any) -> bool:
     if isinstance(value, (str, list, tuple, Mapping)):
         return len(value) > 0
     return bool(value)
+
+
+def _regex_match(op: str, subject: Any, pattern: Any, path: str) -> bool:
+    """Return whether ``subject`` matches ``pattern`` (or its negation for ``!~``)."""
+    if not isinstance(subject, str) or not isinstance(pattern, str):
+        raise EvaluationError(
+            f"operator {op!r} is undefined for {_snippet(subject)} and {_snippet(pattern)}: "
+            f"regex match requires two strings (at {path})"
+        )
+    try:
+        matched = re.search(pattern, subject) is not None
+    except re.error as exc:
+        raise EvaluationError(
+            f"operator {op!r} received invalid regex pattern {_snippet(pattern)}: "
+            f"{exc} (at {path})"
+        ) from exc
+    return matched if op == "=~" else not matched
 
 
 def _compare(op: str, left: Any, right: Any, path: str) -> bool:

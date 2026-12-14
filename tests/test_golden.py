@@ -64,6 +64,46 @@ CASES = [
     ('{"<": ["abc", "abd"]}', {}, True),  # lexicographic
     ('{"<": ["10", "9"]}', {}, True),  # string ordering, not numeric
     ('{"<": [5, 5.0]}', {}, False),
+    # -- regex match: =~ and !~, re.search, strict booleans ----------------------
+    ('{"=~": ["hello world", "world"]}', {}, True),  # substring search
+    ('{"=~": ["hello world", "xyz"]}', {}, False),
+    ('{"=~": ["hello", "^hel"]}', {}, True),  # match at index 0 is True (not 0)
+    ('{"=~": ["hello", "^hello$"]}', {}, True),
+    ('{"=~": ["hello world", "^hello$"]}', {}, False),
+    ('{"=~": ["", ""]}', {}, True),
+    ('{"=~": ["abc", ""]}', {}, True),
+    ('{"=~": ["", "."]}', {}, False),
+    ('{"=~": ["Hello", "(?i)hello"]}', {}, True),  # inline flags
+    ('{"=~": ["a\\nb", "(?s)a.b"]}', {}, True),
+    (
+        '{"=~": ["$.email", "^[^@]+@example\\\\.com$"]}',
+        {"email": "ada@example.com"},
+        True,
+    ),
+    (
+        '{"=~": ["$.email", "^[^@]+@example\\\\.com$"]}',
+        {"email": "ada@other.org"},
+        False,
+    ),
+    (
+        '{"=~": ["$.text", "$.pattern"]}',
+        {"text": "order-42", "pattern": r"^order-\d+$"},
+        True,
+    ),
+    ('{"!~": ["hello world", "world"]}', {}, False),
+    ('{"!~": ["hello world", "xyz"]}', {}, True),
+    ('{"!~": ["Hello", "(?i)hello"]}', {}, False),
+    ('{"!~": ["$.code", "^ERR-"]}', {"code": "OK-200"}, True),
+    (
+        '{"and": [{"!=": ["$.email", null]}, {"=~": ["$.email", "@example\\\\.com$"]}]}',
+        {},
+        False,
+    ),  # short-circuit guards missing path before =~
+    (
+        '{"if": [{"=~": ["$.path", "^/api/"]}, "api", "web"]}',
+        {"path": "/api/v1/users"},
+        "api",
+    ),
     # -- if: lazy, strict 3-arity, truthiness per table --------------------------
     ('{"if": [true, "yes", "no"]}', {}, "yes"),
     ('{"if": [false, "yes", "no"]}', {}, "no"),

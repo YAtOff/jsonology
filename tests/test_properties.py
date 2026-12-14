@@ -16,6 +16,7 @@ Each property restates a clause of the confirmed contract:
 import contextlib
 import copy
 import json
+import re
 
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
@@ -28,7 +29,7 @@ settings.register_profile(
 settings.load_profile("jsonology")
 
 ERROR_EXPR = {"<": [None, 1]}  # well-formed, always raises EvaluationError
-OP_NAMES = ["==", "!=", ">", "<", ">=", "<=", "if", "and", "or", "not"]
+OP_NAMES = ["==", "!=", ">", "<", ">=", "<=", "=~", "!~", "if", "and", "or", "not"]
 
 # --- strategies ----------------------------------------------------------------
 
@@ -234,6 +235,34 @@ def _check_ordering_transitivity(a, b, c):
     data = {"a": a, "b": b, "c": c}
     if evaluate({"<": ["$.a", "$.b"]}, data) and evaluate({"<": ["$.b", "$.c"]}, data):
         assert evaluate({"<": ["$.a", "$.c"]}, data) is True
+
+
+# --- regex match: =~ and !~ -----------------------------------------------------
+
+
+@given(st.text(max_size=20), st.text(max_size=10))
+def test_regex_literal_substring_and_negation(haystack, needle):
+    pattern = re.escape(needle)
+    data = {"s": haystack, "p": pattern}
+    matched = evaluate({"=~": ["$.s", "$.p"]}, data)
+    assert matched is (needle in haystack)
+    assert evaluate({"!~": ["$.s", "$.p"]}, data) is (not matched)
+
+
+@given(st.text(max_size=20), st.text(max_size=10))
+def test_regex_negation_and_error_agreement(subject, pattern):
+    data = {"s": subject, "p": pattern}
+    try:
+        matched = evaluate({"=~": ["$.s", "$.p"]}, data)
+    except EvaluationError:
+        try:
+            evaluate({"!~": ["$.s", "$.p"]}, data)
+        except EvaluationError:
+            pass
+        else:
+            raise AssertionError("=~ raised EvaluationError but !~ did not") from None
+    else:
+        assert evaluate({"!~": ["$.s", "$.p"]}, data) is (not matched)
 
 
 # --- truthiness: if / and / or / not against the reference table ------------------

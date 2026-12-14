@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "jsonology"
-version = "0.1.0"
+version = "0.2.0"
 description = "Evaluate a strict, tiny JSON DSL (comparisons, if, and/or/not) against a $-rooted context object"
 readme = "README.md"
 license = { text = "MIT" }

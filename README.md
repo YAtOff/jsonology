@@ -35,6 +35,7 @@ An **expression** is one of:
 | --- | --- | --- |
 | `==`, `!=` | exactly 2 | strict equality, no coercion |
 | `<`, `<=`, `>`, `>=` | exactly 2 | ordering: two numbers or two strings only |
+| `=~`, `!~` | exactly 2 | regex match / negated match (`[subject, pattern]`, `re.search`, two strings only) |
 | `if` | exactly 3 | `[condition, if_true, if_false]`, **lazy** |
 | `and`, `or` | 1 or more | short-circuit, return strict booleans |
 | `not` | exactly 1 | negation of truthiness |
@@ -72,6 +73,10 @@ Unknown operators are rejected with an error naming them.
   Note `{"<": ["$.missing", 5]}` raises, because a missing path is `null`.
 - Strings order lexicographically: `{"<": ["10", "9"]}` is `true`.
 - Equality is deep and structural over arrays and objects.
+- Regex matching (`=~`, `!~`) requires two strings (`[subject, pattern]`) and
+  returns a strict boolean using Python `re.search` (inline flags like `(?i)`
+  work). Non-string operands (including `null` from a missing path) or invalid
+  regex patterns raise `EvaluationError`.
 
 ### Laziness and short-circuiting
 
@@ -104,7 +109,7 @@ Two exceptions, and only two:
 | Exception | Raised for |
 | --- | --- |
 | `ExpressionSyntaxError` | malformed DSL: structure, arity, unknown operator, invalid JSON text, nesting too deep |
-| `EvaluationError` | undefined operation during evaluation (ordering rules above) |
+| `EvaluationError` | undefined operation during evaluation (ordering rules, non-string regex operands, invalid regex pattern) |
 
 Error messages name the offending operator and locate the failing
 subexpression within the expression tree, e.g. `$.if[0].==[1]` — "argument 1
@@ -141,7 +146,7 @@ operator object must have exactly one key, got 2: {"x": 1, "y": 2} (at $.if[0].=
 
 ```bash
 uv venv && uv pip install -e '.[dev]'
-python -m pytest          # 149 cases: table-driven goldens + property-based invariants
+python -m pytest          # 187 cases: table-driven goldens + property-based invariants
 python -m ruff check .
 python -m mypy
 ```
